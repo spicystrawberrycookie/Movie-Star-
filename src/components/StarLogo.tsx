@@ -25,16 +25,20 @@ export const StarLogo: React.FC<StarLogoProps> = ({ size = 'hero', showWordmark 
           aria-hidden="true"
           className="absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.35)_0%,rgba(255,216,77,0.12)_55%,transparent_75%)] blur-md pointer-events-none"
         />
-        <img
-          src="/assets/aistudio/image_1685bc22.png"
-          alt="MOVIE STAR glowing golden star emblem"
-          referrerPolicy="no-referrer"
-          className="relative z-10 w-full h-full object-contain mix-blend-screen brightness-110 contrast-125 drop-shadow-[0_0_22px_rgba(255,220,100,0.65)]"
+        <div
+          className="relative z-10 w-full h-full rounded-full overflow-hidden"
           style={{
-            maskImage: 'radial-gradient(circle, black 54%, transparent 82%)',
-            WebkitMaskImage: 'radial-gradient(circle, black 54%, transparent 82%)',
+            maskImage: 'radial-gradient(circle, black 58%, transparent 88%)',
+            WebkitMaskImage: 'radial-gradient(circle, black 58%, transparent 88%)',
           }}
-        />
+        >
+          <img
+            src="/assets/aistudio/image_1bf97de7.png"
+            alt="MOVIE STAR glowing golden star emblem"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover object-[49%_72%] scale-[1.2] mix-blend-screen brightness-110 contrast-125 drop-shadow-[0_0_22px_rgba(255,220,100,0.65)]"
+          />
+        </div>
       </div>
 
       {showWordmark && (
@@ -52,22 +56,26 @@ export const StarLogo: React.FC<StarLogoProps> = ({ size = 'hero', showWordmark 
 
 export const CompactStarMark: React.FC = () => {
   return (
-    <span className="relative inline-flex items-center justify-center w-7 h-7 shrink-0">
+    <span className="relative inline-flex items-center justify-center w-8 h-8 shrink-0">
       <span
         aria-hidden="true"
         className="absolute inset-0 rounded-full bg-[#F5C518]/35 blur-[6px]"
       />
-      <img
-        src="/assets/aistudio/image_1685bc22.png"
-        alt=""
-        aria-hidden="true"
-        referrerPolicy="no-referrer"
-        className="relative w-7 h-7 object-contain mix-blend-screen brightness-125 contrast-125"
+      <span
+        className="relative w-8 h-8 rounded-full overflow-hidden inline-flex items-center justify-center"
         style={{
-          maskImage: 'radial-gradient(circle, black 55%, transparent 85%)',
-          WebkitMaskImage: 'radial-gradient(circle, black 55%, transparent 85%)',
+          maskImage: 'radial-gradient(circle, black 58%, transparent 88%)',
+          WebkitMaskImage: 'radial-gradient(circle, black 58%, transparent 88%)',
         }}
-      />
+      >
+        <img
+          src="/assets/aistudio/image_1bf97de7.png"
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover object-[49%_72%] scale-[1.24] mix-blend-screen brightness-125 contrast-125"
+        />
+      </span>
     </span>
   );
 };
