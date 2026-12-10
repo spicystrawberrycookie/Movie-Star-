@@ -1,0 +1,6 @@
+{
+  "name": "MOVIE STAR",
+  "description": "Discover and watch English-language drama movies from around the world across every drama genre, with curated collections, search, and personal watchlists.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
