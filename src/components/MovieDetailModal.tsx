@@ -117,17 +117,56 @@ export const MovieDetailModal: React.FC<MovieDetailModalProps> = ({
 
     setIsLoadingPlayer(true);
     try {
-      const res = await fetch(`/api/movies/stream/${encodeURIComponent(movie.archiveId)}`);
-      if (activeMovieIdRef.current !== requestedMovieId) return;
-      if (!res.ok) {
-        setPlayerError('Could not reach the video stream right now. Please try again.');
-        return;
+      let resolvedUrl: string | undefined;
+      let resolvedFallback: string | undefined;
+
+      try {
+        const res = await fetch(`/api/movies/stream/${encodeURIComponent(movie.archiveId)}`);
+        if (activeMovieIdRef.current !== requestedMovieId) return;
+        if (res.ok) {
+          const data = (await res.json()) as { url?: string; fallbackUrl?: string };
+          resolvedUrl = data.url;
+          resolvedFallback = data.fallbackUrl;
+        }
+      } catch {
+        // Fallback to direct metadata lookup below
       }
-      const data = (await res.json()) as { url?: string; fallbackUrl?: string };
+
+      if (!resolvedUrl) {
+        const metaRes = await fetch(
+          `https://archive.org/metadata/${encodeURIComponent(movie.archiveId)}`
+        );
+        if (activeMovieIdRef.current !== requestedMovieId) return;
+        if (metaRes.ok) {
+          const meta = (await metaRes.json()) as {
+            d1?: string;
+            d2?: string;
+            server?: string;
+            dir?: string;
+            files?: Array<{ name?: string }>;
+          };
+          const files = Array.isArray(meta.files) ? meta.files : [];
+          const hdMp4 = files.find((f) => f.name?.endsWith('.mp4') && !f.name.includes('512kb'));
+          const liteMp4 = files.find((f) => f.name?.endsWith('.mp4') && f.name.includes('512kb'));
+          const primaryFile = hdMp4 || liteMp4;
+          if (primaryFile?.name) {
+            const buildUrl = (host: string | undefined, fileName: string) =>
+              meta.dir && host
+                ? `https://${host}${meta.dir}/${encodeURIComponent(fileName).replace(/%2F/g, '/')}`
+                : `https://archive.org/download/${encodeURIComponent(movie.archiveId!)}/${encodeURIComponent(fileName)}`;
+            resolvedUrl = buildUrl(meta.d1 || meta.server, primaryFile.name);
+            resolvedFallback =
+              liteMp4?.name && liteMp4.name !== primaryFile.name
+                ? buildUrl(meta.d2 || meta.d1 || meta.server, liteMp4.name)
+                : `https://archive.org/download/${encodeURIComponent(movie.archiveId!)}/${encodeURIComponent(primaryFile.name)}`;
+          }
+        }
+      }
+
       if (activeMovieIdRef.current !== requestedMovieId) return;
-      if (data.url) {
-        setStreamUrl(data.url);
-        setFallbackUrl(data.fallbackUrl || null);
+      if (resolvedUrl) {
+        setStreamUrl(resolvedUrl);
+        setFallbackUrl(resolvedFallback || null);
       } else {
         setPlayerError('Video file is unavailable for this film.');
       }
