@@ -19,10 +19,10 @@ interface MoviesViewProps {
 
 const ERA_OPTIONS: Array<{ id: YearEra; label: string }> = [
   { id: 'all', label: 'All Years' },
-  { id: '1960s-1980s', label: '1960s–1980s' },
-  { id: '1950s', label: '1950s' },
-  { id: '1940s', label: '1940s' },
-  { id: '1920s-1930s', label: '1920s–1930s' },
+  { id: '1980s-plus', label: '1980s–2000s' },
+  { id: '1970s', label: '1970s' },
+  { id: '1950s-1960s', label: '1950s–1960s' },
+  { id: '1930s-1940s', label: '1930s–1940s' },
 ];
 
 const SORT_OPTIONS: Array<{ id: SortOption; label: string }> = [
@@ -72,10 +72,10 @@ export const MoviesView: React.FC<MoviesViewProps> = ({
       }
 
       if (selectedEra !== 'all') {
-        if (selectedEra === '1960s-1980s' && movie.year < 1960) return false;
-        if (selectedEra === '1950s' && (movie.year < 1950 || movie.year > 1959)) return false;
-        if (selectedEra === '1940s' && (movie.year < 1940 || movie.year > 1949)) return false;
-        if (selectedEra === '1920s-1930s' && movie.year >= 1940) return false;
+        if (selectedEra === '1980s-plus' && movie.year < 1980) return false;
+        if (selectedEra === '1970s' && (movie.year < 1970 || movie.year > 1979)) return false;
+        if (selectedEra === '1950s-1960s' && (movie.year < 1950 || movie.year > 1969)) return false;
+        if (selectedEra === '1930s-1940s' && movie.year >= 1950) return false;
       }
 
       if (selectedCountry !== 'all' && !movie.country.includes(selectedCountry)) {

@@ -15,14 +15,14 @@ interface SearchViewProps {
 }
 
 const SUGGESTED_QUERIES = [
-  'Alfred Hitchcock',
-  'Orson Welles',
   'Cary Grant',
+  'Audrey Hepburn',
+  'Kirk Douglas',
+  'Elizabeth Taylor',
   'Thriller drama',
   'Romantic drama',
-  '1946',
-  'United Kingdom',
-  'Crime drama',
+  '1970',
+  'Comedy drama',
 ];
 
 export const SearchView: React.FC<SearchViewProps> = ({

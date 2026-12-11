@@ -48,10 +48,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
   const sortMovies = (list: Movie[]) => {
     return [...list]
       .filter((m) => {
-        if (eraFilter === '1960s-1980s') return m.year >= 1960;
-        if (eraFilter === '1950s') return m.year >= 1950 && m.year <= 1959;
-        if (eraFilter === '1940s') return m.year >= 1940 && m.year <= 1949;
-        if (eraFilter === '1920s-1930s') return m.year < 1940;
+        if (eraFilter === '1980s-plus') return m.year >= 1980;
+        if (eraFilter === '1970s') return m.year >= 1970 && m.year <= 1979;
+        if (eraFilter === '1950s-1960s') return m.year >= 1950 && m.year <= 1969;
+        if (eraFilter === '1930s-1940s') return m.year < 1950;
         return true;
       })
       .sort((a, b) => {
@@ -96,10 +96,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
             className="rounded-lg bg-[#0D0D10] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#F5C518]"
           >
             <option value="all">All Years</option>
-            <option value="1960s-1980s">1960s–1980s</option>
-            <option value="1950s">1950s</option>
-            <option value="1940s">1940s</option>
-            <option value="1920s-1930s">1920s–1930s</option>
+            <option value="1980s-plus">1980s–2000s</option>
+            <option value="1970s">1970s</option>
+            <option value="1950s-1960s">1950s–1960s</option>
+            <option value="1930s-1940s">1930s–1940s</option>
           </select>
 
           <select

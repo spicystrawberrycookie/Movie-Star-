@@ -45,11 +45,11 @@ const GENRE_KEYWORD_MAP: Array<{ genre: DramaGenre; keywords: string[] }> = [
 ];
 
 const PALETTES: Array<[string, string, string]> = [
-  ['#1A150B', '#2E230F', '#F5C518'],
-  ['#12131A', '#1E2230', '#E5B84B'],
-  ['#1A1012', '#2D191E', '#F2C94C'],
-  ['#0F1715', '#1B2A26', '#EAB308'],
-  ['#17131B', '#282032', '#FACC15'],
+  ['#3B2A10', '#6E4F1A', '#F5C518'],
+  ['#182E52', '#284C87', '#FFD84D'],
+  ['#3B1014', '#681922', '#F5C518'],
+  ['#142B18', '#224A28', '#F5C518'],
+  ['#2A173B', '#4A2866', '#FFD84D'],
 ];
 
 const EXCLUDED_ARCHIVE_PATTERNS = [
@@ -58,6 +58,7 @@ const EXCLUDED_ARCHIVE_PATTERNS = [
   /\bsex madness\b/i,
   /\breefer madness\b/i,
   /\bchild bride\b/i,
+  /\bchild molester\b/i,
   /\bslaves in bondage\b/i,
   /\bjail bait\b/i,
   /\brealm of the senses\b/i,
@@ -65,6 +66,13 @@ const EXCLUDED_ARCHIVE_PATTERNS = [
   /\bgiant leeches\b/i,
   /\bplan 9\b/i,
   /\bkillers from space\b/i,
+  /\bnaked massacre\b/i,
+  /\bsatan'?s cheerleaders\b/i,
+  /\bbeyond the valley\b/i,
+  /\bhellhole\b/i,
+  /\bdriller killer\b/i,
+  /\blove camp\b/i,
+  /\bdiary of a nudist\b/i,
   /\bvampire\b/i,
   /\bzombie\b/i,
   /\bmonster\b/i,
@@ -79,6 +87,8 @@ const EXCLUDED_ARCHIVE_PATTERNS = [
   /\b20,000 leagues\b/i,
   /\bgulliver\b/i,
   /\bsita sings\b/i,
+  /\bblack and white\b/i,
+  /\bb&w\b/i,
 ];
 
 function matchesWholeWord(text: string, kw: string): boolean {
@@ -126,15 +136,15 @@ function mapArchiveDocToMovie(doc: ArchiveDoc, idx: number): Movie | null {
   }
 
   const parsedYear = Number(doc.year);
-  if (Number.isFinite(parsedYear) && parsedYear > 0 && parsedYear < 1929) {
+  if (Number.isFinite(parsedYear) && parsedYear > 0 && parsedYear < 1937) {
     return null;
   }
-  const year = Number.isFinite(parsedYear) && parsedYear >= 1929 && parsedYear <= 2026 ? parsedYear : 1945;
+  const year = Number.isFinite(parsedYear) && parsedYear >= 1937 && parsedYear <= 2026 ? parsedYear : 1965;
 
   const description =
     rawDesc.length > 24
       ? rawDesc.slice(0, 320)
-      : `Classic English-language feature drama (${title}) available to watch in full inside MOVIE STAR.`;
+      : `Full-color English-language feature drama (${title}) available to watch in full inside MOVIE STAR.`;
 
   const director = asSingleText(doc.creator).trim() || 'Classic Feature Director';
   const genres = inferGenresFromText(`${title} ${subjectText}`);
@@ -152,13 +162,12 @@ function mapArchiveDocToMovie(doc: ArchiveDoc, idx: number): Movie | null {
     popularity: 74 + (idx % 16),
     viewsCount: `${140 + ((idx * 37) % 600)}K`,
     durationMinutes: 85 + ((idx * 7) % 35),
-    ageRating: 'Approved',
+    ageRating: 'PG',
     director,
-    cast: ['Classic Feature Cast'],
+    cast: ['Feature Drama Cast'],
     country: 'United States / United Kingdom',
     language: 'English',
     archiveId: id,
-    posterUrl: `https://archive.org/services/img/${encodeURIComponent(id)}`,
     isFreeFullMovie: true,
     palette,
     source: 'archive',
@@ -252,7 +261,7 @@ async function queryArchivePlayableDramas(term: string, limit = 24, page = 1): P
   try {
     const cleanTerm = term.replace(/[^a-zA-Z0-9\s-]/g, ' ').trim() || 'drama';
     const safePage = Math.max(1, Math.min(20, Math.floor(page)));
-    const queryStr = `collection:feature_films AND mediatype:movies AND format:MPEG4 AND year:[1929 TO 2026] AND (${cleanTerm})`;
+    const queryStr = `collection:feature_films AND mediatype:movies AND format:MPEG4 AND color:color AND -subject:"black and white" AND year:[1937 TO 2026] AND (${cleanTerm})`;
     const url = new URL('https://archive.org/advancedsearch.php');
     url.searchParams.set('q', queryStr);
     url.searchParams.append('fl[]', 'identifier');

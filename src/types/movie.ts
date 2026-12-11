@@ -23,7 +23,7 @@ export type NavTab = 'home' | 'movies' | 'categories' | 'search' | 'watchlist' |
 
 export type SortOption = 'popularity' | 'rating' | 'newest' | 'oldest' | 'az';
 
-export type YearEra = 'all' | '1960s-1980s' | '1950s' | '1940s' | '1920s-1930s';
+export type YearEra = 'all' | '1980s-plus' | '1970s' | '1950s-1960s' | '1930s-1940s';
 
 export interface Movie {
   id: string;

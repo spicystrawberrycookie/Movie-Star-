@@ -47,7 +47,6 @@ export default function App() {
   const [selectedGenreFromNav, setSelectedGenreFromNav] = useState<DramaGenre | 'all'>('all');
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
 
-  const [posterMap, setPosterMap] = useState<Record<string, string>>({});
   const [liveMovies, setLiveMovies] = useState<Movie[]>([]);
   const [livePage, setLivePage] = useState(1);
   const [isLoadingLive, setIsLoadingLive] = useState(false);
@@ -97,30 +96,6 @@ export default function App() {
     }
   }, [profile]);
 
-  // Fetch real theatrical front cover posters for all curated movies
-  useEffect(() => {
-    const items = CURATED_MOVIES.filter((m) => Boolean(m.wikiSlug)).map((m) => ({
-      id: m.id,
-      wikiSlug: m.wikiSlug,
-    }));
-    if (items.length === 0) return;
-
-    fetch('/api/movies/posters', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items }),
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { posters?: Record<string, string> } | null) => {
-        if (data?.posters) {
-          setPosterMap(data.posters);
-        }
-      })
-      .catch(() => {
-        // Fallback posters remain active smoothly
-      });
-  }, []);
-
   const fetchLiveAdditions = async (loadMore = false) => {
     const nextPage = loadMore ? livePage + 1 : 1;
     setIsLoadingLive(true);
@@ -145,27 +120,18 @@ export default function App() {
         }
       }
     } catch {
-      // Keep curated archive smoothly when offline
+      // Keep curated full-color archive smoothly when offline or static-hosted
     } finally {
       setIsLoadingLive(false);
     }
   };
 
-  useEffect(() => {
-    fetchLiveAdditions(false);
-  }, [profile.region]);
-
   const allMovies = useMemo(() => {
-    const enrichedCurated: Movie[] = CURATED_MOVIES.map((m) => ({
-      ...m,
-      posterUrl: posterMap[m.id] || m.posterUrl,
-    }));
-
-    const seenTitles = new Set(enrichedCurated.map((m) => normalizeTitleKey(m.title)));
+    const seenTitles = new Set(CURATED_MOVIES.map((m) => normalizeTitleKey(m.title)));
     const seenArchiveIds = new Set(
-      enrichedCurated.map((m) => m.archiveId?.toLowerCase()).filter(Boolean)
+      CURATED_MOVIES.map((m) => m.archiveId?.toLowerCase()).filter(Boolean)
     );
-    const combined = [...enrichedCurated];
+    const combined: Movie[] = [...CURATED_MOVIES];
 
     for (const live of liveMovies) {
       const titleKey = normalizeTitleKey(live.title);
@@ -178,7 +144,7 @@ export default function App() {
       combined.push(live);
     }
     return combined;
-  }, [posterMap, liveMovies]);
+  }, [liveMovies]);
 
   const watchedIds = useMemo(() => watchedEntries.map((w) => w.movieId), [watchedEntries]);
 

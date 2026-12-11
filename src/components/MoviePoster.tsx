@@ -13,33 +13,16 @@ export const MoviePoster: React.FC<MoviePosterProps> = ({
   className = '',
   showTextOverlay = true,
 }) => {
-  const archiveFallbackUrl = movie.archiveId
-    ? `https://archive.org/services/img/${encodeURIComponent(movie.archiveId)}`
-    : undefined;
-
-  const [activeSrc, setActiveSrc] = useState<string | undefined>(
-    movie.posterUrl || archiveFallbackUrl
-  );
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const [bgPrimary, bgSecondary, accent] = movie.palette;
 
   useEffect(() => {
-    setActiveSrc(movie.posterUrl || archiveFallbackUrl);
     setImgLoaded(false);
     setImgFailed(false);
-  }, [movie.id, movie.posterUrl, archiveFallbackUrl]);
+  }, [movie.id, movie.posterUrl]);
 
-  const handleImageError = () => {
-    if (archiveFallbackUrl && activeSrc !== archiveFallbackUrl) {
-      setImgLoaded(false);
-      setActiveSrc(archiveFallbackUrl);
-      return;
-    }
-    setImgFailed(true);
-  };
-
-  const hasRemotePoster = Boolean(activeSrc) && !imgFailed;
+  const hasRemotePoster = Boolean(movie.posterUrl) && !imgFailed;
 
   return (
     <div
@@ -100,12 +83,12 @@ export const MoviePoster: React.FC<MoviePosterProps> = ({
       {/* Real official movie poster front cover */}
       {hasRemotePoster && (
         <img
-          src={activeSrc}
+          src={movie.posterUrl}
           alt={`${movie.title} (${movie.year}) movie poster`}
           referrerPolicy="no-referrer"
           loading="lazy"
           onLoad={() => setImgLoaded(true)}
-          onError={handleImageError}
+          onError={() => setImgFailed(true)}
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
             imgLoaded ? 'opacity-100' : 'opacity-0'
           }`}
